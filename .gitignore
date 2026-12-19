@@ -1,0 +1,8 @@
+node_modules/
+core/out/
+core/keys/
+core/dist/
+programs/target/
+*.log
+.env
+.vercel

@@ -1,0 +1,29 @@
+{
+  "name": "@canary/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "CANARY core: Bitcoin quantum-exposure classifier, agent runtime, Solana memo anchoring",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "agents": "tsx src/runtime.ts",
+    "agents:once": "tsx src/runtime.ts --once",
+    "anchor": "tsx src/anchor.ts",
+    "check": "tsx scripts/check-address.ts",
+    "bundle:site": "tsx scripts/bundle-site.ts"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "esbuild": "^0.24.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "@noble/hashes": "^1.6.1",
+    "@solana/web3.js": "^1.95.8"
+  }
+}

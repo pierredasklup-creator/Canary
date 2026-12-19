@@ -1,0 +1,21 @@
+[package]
+name = "canary-registry"
+version = "0.1.0"
+edition = "2021"
+description = "CANARY agent registry: which keys speak for which agent, and a running hash-chain of their reports"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "canary_registry"
+
+[features]
+no-entrypoint = []
+cpi = ["no-entrypoint"]
+default = []
+anchor-debug = []
+custom-heap = []
+custom-panic = []
+idl-build = ["anchor-lang/idl-build"]
+
+[dependencies]
+anchor-lang = "0.30.1"

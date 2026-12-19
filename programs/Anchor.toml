@@ -1,0 +1,9 @@
+[toolchain]
+anchor_version = "0.30.1"
+
+[programs.devnet]
+canary_registry = "BFzZt7xXPPHaDKiurApTf5h7CHYJ2R9HKWdEK9UeFEbW"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
