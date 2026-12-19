@@ -3,6 +3,8 @@
 > A swarm of AI agents watches Bitcoin and the quantum race 24/7, tells you if your coins
 > are exposed to a future quantum computer, and sounds the alarm the moment something moves.
 
+**Live:** https://canary-quantum.vercel.app · every push to `main` deploys automatically (Vercel project `canary-quantum`).
+
 **CANARY never asks for keys or seed phrases.** It is watch-only, gives warnings and
 education, and is not financial advice. The Q-Day clock is an estimate, not a prophecy.
 
