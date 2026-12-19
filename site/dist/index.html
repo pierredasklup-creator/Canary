@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CANARY quantum watch</title>
-<meta name="claude:search" content="CANARY is a Matrix-style website for a quantum early-warning system for Bitcoin run by five AI agents. Visitors check whether a Bitcoin address is exposed to a future quantum computer, watch the agents' live terminal logs, a Q-Day countdown clock, a global alert level, dormant Satoshi-era wallets and a quantum race chart. Black screen, phosphor green monospace text, digital rain of hex keys, orange alerts.">
+<meta name="claude:search" content="CANARY is a Matrix-style website for a quantum early-warning system for Bitcoin run by five AI agents. A scroll-driven animated intro explains the risk in four steps. Visitors check whether a Bitcoin address is exposed to a future quantum computer, watch the agents' live terminal logs, a Q-Day countdown clock, a global alert level, dormant Satoshi-era wallets and a quantum race chart. Black screen, phosphor green monospace text, digital rain of hex keys, orange alerts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Five AI agents watch Bitcoin and the quantum race 24/7. Check if your coins are exposed to a future quantum computer. Watch-only: we never ask for keys.">
 <meta name="theme-color" content="#000000">
@@ -52,14 +52,12 @@ p{margin:0 0 12px}
 #rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.55}
 .crt{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.22) 3px);mix-blend-mode:multiply}
 .vignette{position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(0,0,0,.65) 100%)}
-main,footer,.top,.seed{position:relative;z-index:2}
+main,footer,.top{position:relative;z-index:2}
 .band{background:linear-gradient(180deg,rgba(0,0,0,.86),rgba(1,10,4,.92))}
 .glow{text-shadow:0 0 8px rgba(0,255,102,.55),0 0 22px rgba(0,255,102,.25)}
 
-/* seed banner + top bar */
-.seed{background:var(--or);color:#140800;font-weight:800;font-size:13.5px;text-align:center;padding:8px var(--gut);padding-top:calc(8px + env(safe-area-inset-top,0px))}
-.seed b{background:#140800;color:var(--or);padding:0 6px;margin-right:6px}
-.top{position:sticky;top:0;z-index:40;background:rgba(0,0,0,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+/* top bar */
+.top{position:sticky;top:0;padding-top:env(safe-area-inset-top,0px);z-index:40;background:rgba(0,0,0,.88);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:58px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;color:#eafff0;text-decoration:none;letter-spacing:.06em;flex:none}
 .logo svg{width:28px;height:28px}
@@ -70,15 +68,48 @@ main,footer,.top,.seed{position:relative;z-index:2}
 .toggle{flex:none;font:600 12px var(--mono);background:transparent;color:var(--dim);border:1px solid var(--line2);min-height:36px;padding:4px 10px;border-radius:2px;cursor:pointer}
 .toggle[aria-pressed=true]{color:var(--g);border-color:var(--g)}
 
-/* HERO */
-.hero{padding-block:clamp(36px,6vw,80px) clamp(40px,6vw,88px);background:radial-gradient(ellipse at 70% 30%,rgba(0,255,102,.08),transparent 60%),rgba(0,0,0,.5)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.hero h1{font-size:clamp(36px,5.6vw,64px);letter-spacing:-.02em}
-.hero h1 .q{color:var(--g)}
-.hero .lede{margin:18px 0 26px;color:#b5ebc8}
-.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
-.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:22px;font-size:13px;color:var(--dim)}
+/* INTRO FILM (scroll-driven) */
+.scrolly{position:relative;height:440vh;background:rgba(0,0,0,.55)}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(ellipse at 68% 50%,rgba(0,255,102,.10),transparent 62%)}
+#film{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage-in{position:relative;height:100%;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);align-items:center;padding-top:58px}
+.chapters{position:relative;display:grid}
+.chap{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(18px);transition:opacity .45s,transform .45s,visibility 0s .45s}
+.chap.on{opacity:1;visibility:visible;transform:none;transition:opacity .45s,transform .45s,visibility 0s}
+.chap .chk{font-size:13px;color:var(--g)}
+.chap .chk b{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid var(--g);margin-right:8px;font-weight:700}
+.chap h1,.chap h2{font-size:clamp(32px,3.9vw,54px);letter-spacing:-.02em;margin:12px 0 14px;color:#eafff0}
+.chap h1 .q,.chap h2 .q{color:var(--g)}
+.chap h2 .o{color:var(--or)}
+.chap p{color:#c3f0d3;font-size:17px;max-width:46ch}
+.glance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0 22px;max-width:560px}
+.glance div{border:1px solid var(--line2);background:rgba(0,14,6,.85);padding:10px 12px;font-size:13px;color:#bfeccd;line-height:1.35}
+.glance b{display:block;color:var(--g);font-size:14px;margin-bottom:2px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:13px;color:var(--dim)}
 .trust span::before{content:"■ ";color:var(--g)}
+.meter{margin-top:18px;max-width:440px;font-size:12.5px;color:var(--mute)}
+.meter .tr{position:relative;height:12px;border:1px solid var(--line2);margin:6px 0;background:#031208}
+.meter .tr u{position:absolute;left:0;top:0;bottom:0;background:var(--g);box-shadow:0 0 12px var(--g)}
+.meter .tr i{position:absolute;right:0;top:-5px;bottom:-5px;width:2px;background:var(--or);box-shadow:0 0 10px var(--or)}
+.meter div:last-child{display:flex;justify-content:space-between}
+.mini{display:flex;gap:14px;margin-top:16px;font:400 34px/1 var(--pix);color:var(--g);text-shadow:0 0 10px rgba(0,255,102,.5)}
+.mini small{display:block;font:11px var(--mono);color:var(--dim);text-shadow:none}
+.ticks{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;z-index:3}
+.ticks button{font:600 12px var(--mono);color:var(--dim);background:rgba(0,0,0,.7);border:1px solid var(--line2);padding:6px 10px;min-height:36px;cursor:pointer;display:flex;align-items:center;gap:6px;border-radius:2px}
+.ticks button i{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim)}
+.ticks button.on{color:var(--g);border-color:var(--g)}
+.ticks button.on i{background:var(--g);border-color:var(--g);box-shadow:0 0 8px var(--g)}
+.hint{position:absolute;right:max(var(--gut),env(safe-area-inset-right,0px));bottom:calc(26px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--dim);animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(5px)}}
+.progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--g);box-shadow:0 0 10px var(--g);z-index:41;width:0}
+
+/* LIVE STATUS */
+.statusgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,56px);align-items:center}
+.keys{display:grid;gap:14px;margin-top:22px}
+.keys div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;font-size:14px;color:#bfeccd}
+.keys b{color:#eafff0;display:block}
+.keys span:first-child{font:400 26px/1 var(--pix);color:var(--g)}
 
 .console{border:1px solid var(--line2);background:rgba(0,12,5,.82);box-shadow:0 0 0 1px rgba(0,255,102,.06),0 0 60px rgba(0,255,102,.08) inset;border-radius:3px;overflow:hidden}
 .console .bar{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px;color:var(--dim);padding:8px 14px;border-bottom:1px solid var(--line)}
@@ -278,7 +309,7 @@ footer ol{margin:6px 0 0;padding-left:18px;display:grid;gap:4px}
 footer a{color:var(--mute)}
 
 @media (max-width:1000px){
-  .hero .wrap,.checker,.race,.token{grid-template-columns:minmax(0,1fr)}
+  .statusgrid,.checker,.race,.token{grid-template-columns:minmax(0,1fr)}
   .term{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .pane,.pane:nth-child(4),.pane:nth-child(5){grid-column:span 1}
   .pane:nth-child(5){grid-column:1/-1}
@@ -286,6 +317,20 @@ footer a{color:var(--mute)}
   .step{border-right:0;border-bottom:1px solid var(--line)}
   .step::after{content:"▼";right:auto;left:22px;top:auto;bottom:-9px;transform:none}
   .road{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:28px}
+}
+@media (max-width:760px){
+  .scrolly{height:400vh}
+  .stage-in{grid-template-columns:minmax(0,1fr);align-items:end;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .chapters{background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.88) 18%);padding-top:28px;margin-inline:calc(-1*max(var(--gut),env(safe-area-inset-left,0px)));padding-inline:max(var(--gut),env(safe-area-inset-left,0px))}
+  .chap h1,.chap h2{font-size:clamp(28px,8.4vw,40px);margin:8px 0 10px}
+  .chap p{font-size:15px}
+  .glance{margin:12px 0 14px;gap:6px}
+  .glance div{padding:8px;font-size:11.5px}
+  .glance b{font-size:12.5px}
+  .trust{display:none}
+  .hint{display:none}
+  .ticks button{padding:6px 8px;font-size:11px}
+  .ticks button span{display:none}
 }
 @media (max-width:640px){
   body{font-size:15px}
@@ -309,6 +354,13 @@ footer a{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   #rain{display:none}
+  .scrolly{height:auto}
+  .stage{position:relative;height:auto;min-height:0}
+  #film{position:relative;height:56vh}
+  .stage-in{grid-template-columns:minmax(0,1fr);padding-block:24px 48px;height:auto}
+  .chapters{display:grid;gap:36px;background:none;margin:0;padding:0}
+  .chap{grid-area:auto;opacity:1;visibility:visible;transform:none}
+  .ticks,.hint{display:none}
 }
 </style>
 </head>
@@ -317,9 +369,9 @@ footer a{color:var(--mute)}
 <div class="vignette" aria-hidden="true"></div>
 <div class="crt" aria-hidden="true"></div>
 
-<div class="seed" role="note"><b>NEVER</b>CANARY will never ask for your seed phrase or private keys. Anyone who does is a scammer.</div>
 
 <div class="top">
+  <div class="progress" id="prog" aria-hidden="true"></div>
   <div class="wrap">
     <a class="logo" href="#top" aria-label="CANARY home">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 19c0-6 4-10 9-10 3 0 5 1 6 3l5-1-3 3c1 5-3 11-10 11-2 0-4 0-5-1l-4 3 1-4c-1-1-1-2 1-4z" fill="#00ff66"/><circle cx="20" cy="13" r="1.6" fill="#000"/><path d="M27 11l3 1-3 1z" fill="#f7931a"/></svg>
@@ -333,20 +385,66 @@ footer a{color:var(--mute)}
 </div>
 
 <main id="top">
-<!-- HERO -->
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <p class="kicker">quantum early-warning system for bitcoin</p>
-      <h1 class="glow" style="margin-top:14px">Is your Bitcoin <span class="q">quantum-proof?</span></h1>
-      <p class="lede">A future quantum computer could unlock Bitcoin wallets whose lock is already showing. Millions of coins are in that state today. Five AI agents watch the chain and the quantum race around the clock, tell you if <em>your</em> coins are exposed, and sound the alarm the moment something moves.</p>
-      <div class="cta">
-        <a class="btn" href="#check">Check my address &rarr;</a>
-        <a class="btn ghost" href="#agents">Watch the agents</a>
+<!-- INTRO FILM: scroll drives the canvas -->
+<section class="scrolly" id="intro" aria-label="What CANARY does, in four steps">
+  <div class="stage">
+    <canvas id="film" aria-hidden="true"></canvas>
+    <div class="wrap stage-in">
+      <div class="chapters">
+        <article class="chap on" data-i="0">
+          <p class="chk"><b>1</b>quantum early warning for bitcoin</p>
+          <h1 class="glow">Is your Bitcoin <span class="q">quantum&#8209;proof?</span></h1>
+          <p>CANARY checks if your coins could be stolen by a future quantum computer, and warns you before it happens.</p>
+          <div class="glance">
+            <div><b>Check</b>Paste an address. Get a plain answer.</div>
+            <div><b>Watch</b>Five AI agents, 24/7, on Bitcoin.</div>
+            <div><b>Warn</b>Alarm the moment old coins move.</div>
+          </div>
+          <div class="cta"><a class="btn" href="#check">Check my address &rarr;</a><a class="btn ghost" href="#status">Live status</a></div>
+          <div class="trust"><span>Free. Watch-only.</span><span>We never ask for keys or seed phrases.</span></div>
+        </article>
+        <article class="chap" data-i="1">
+          <p class="chk"><b>2</b>the problem</p>
+          <h2>Some Bitcoin locks are <span class="o">see&#8209;through.</span></h2>
+          <p>Most coins only show a scrambled fingerprint of their key. Spend from an address, use the oldest coins, or use Taproot, and the key itself is public, forever.</p>
+          <div class="mini"><div><span id="cntBtc">0</span><small>BTC behind see-through locks (est.)</small></div></div>
+        </article>
+        <article class="chap" data-i="2">
+          <p class="chk"><b>3</b>the threat</p>
+          <h2>A quantum computer could <span class="o">pick those locks.</span></h2>
+          <p>Not today. But the machines are growing while the machine needed keeps shrinking. Best guess: the mid-2030s, maybe sooner.</p>
+          <div class="meter"><div>biggest machine today vs. machine needed (log scale)</div><div class="tr"><u id="meterBar"></u><i></i></div><div><span>~6,100 qubits</span><span>&lt;500,000</span></div></div>
+        </article>
+        <article class="chap" data-i="3">
+          <p class="chk"><b>4</b>the fix</p>
+          <h2>CANARY watches. <span class="q">You move first.</span></h2>
+          <p>Five AI agents scan the chain, track the quantum race and guard the oldest coins. If yours are exposed, move them to a fresh address. That's it.</p>
+          <div class="cta" style="margin-top:18px"><a class="btn" href="#check">Check my address &rarr;</a><a class="btn ghost" href="#agents">Meet the agents</a></div>
+        </article>
       </div>
-      <div class="trust"><span>Watch-only. No keys, ever.</span><span>Every warning signed and stamped on Solana</span><span>Education, not financial advice</span></div>
     </div>
+    <nav class="ticks" aria-label="Story steps">
+      <button type="button" data-go="0" class="on"><i></i><span>Check</span></button>
+      <button type="button" data-go="1"><i></i><span>Exposed</span></button>
+      <button type="button" data-go="2"><i></i><span>Quantum</span></button>
+      <button type="button" data-go="3"><i></i><span>Fix</span></button>
+    </nav>
+    <div class="hint" aria-hidden="true">scroll &darr;</div>
+  </div>
+</section>
 
+<!-- LIVE STATUS -->
+<section class="band" id="status">
+  <div class="wrap statusgrid">
+    <div>
+      <p class="kicker">live status</p>
+      <h2 style="margin-top:12px">Three numbers. That's the whole picture.</h2>
+      <div class="keys">
+        <div><span>1</span><span><b>Q-Day clock</b>How long until a machine can break a Bitcoin key. ORACLE's best estimate, with a range.</span></div>
+        <div><span>2</span><span><b>Alert level</b>GREEN while the oldest coins sleep. AMBER or RED if many start moving at once.</span></div>
+        <div><span>3</span><span><b>Exposed BTC</b>Coins whose key is already public. The ones at risk first.</span></div>
+      </div>
+    </div>
     <div class="console" aria-label="Q-Day clock and alert level">
       <div class="bar"><span>ORACLE // Q-DAY CLOCK</span><span id="clockStamp">consensus v1</span></div>
       <div class="clock">
@@ -677,6 +775,201 @@ setRain(rainOn);
 const glitch = (el) => { if (reduce.matches) return; el.classList.remove("on"); void el.offsetWidth; el.classList.add("on"); };
 setInterval(() => glitch($("#logoText")), 5200);
 
+
+/* ---------------- intro film: scroll scrubs a canvas "video" ---------------- */
+{
+const sec = $("#intro"), fc = $("#film"), fx = fc.getContext("2d");
+const chaps = [...document.querySelectorAll(".chap")], ticks = [...document.querySelectorAll(".ticks button")];
+const prog = $("#prog");
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+let W = 0, H = 0, coins = [], P = 0, shownChap = -1, filmRaf = 0, inView = true;
+// seeded layout so every visitor sees the same film
+function seeded(n) { let x = n; return () => ((x = (Math.imul(x, 1664525) + 1013904223) >>> 0) / 2 ** 32); }
+function layout() {
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  W = fc.clientWidth; H = fc.clientHeight;
+  fc.width = W * dpr; fc.height = H * dpr; fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const narrow = W < 760;
+  const N = narrow ? 120 : 170, rnd = seeded(11);
+  coins = [];
+  for (let i = 0; i < N; i++) {
+    const r = Math.sqrt((i + 0.5) / N), a = i * 2.39996;
+    const u = rnd();
+    const type = i === 0 ? "hash" : u < 0.1 ? "p2pk" : u < 0.23 ? "reuse" : u < 0.33 ? "taproot" : "hash";
+    coins.push({ r, a, type, j: rnd(), k: rnd() });
+  }
+}
+function geo() {
+  const narrow = W < 760;
+  const cx = narrow ? W * 0.5 : W * 0.7, cy = narrow ? H * 0.3 : H * 0.53;
+  const R = narrow ? Math.min(W * 0.38, H * 0.2) : Math.min(W * 0.23, H * 0.3);
+  return { cx, cy, R, cr: R * (narrow ? 0.062 : 0.052) };
+}
+const OR = [247, 147, 26], GR = [0, 255, 102], RD = [255, 70, 50];
+const mix = (a, b, t) => `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], t))).join(",")})`;
+function lock(x, y, r, col) {
+  fx.strokeStyle = col; fx.lineWidth = Math.max(1, r * 0.14);
+  fx.beginPath(); fx.arc(x, y - r * 0.12, r * 0.24, Math.PI, 0); fx.stroke();
+  fx.fillStyle = col; fx.fillRect(x - r * 0.34, y - r * 0.1, r * 0.68, r * 0.46);
+}
+function key(x, y, r, col) {
+  fx.strokeStyle = col; fx.lineWidth = Math.max(1, r * 0.14);
+  fx.beginPath(); fx.arc(x - r * 0.2, y, r * 0.2, 0, Math.PI * 2); fx.stroke();
+  fx.beginPath(); fx.moveTo(x, y); fx.lineTo(x + r * 0.45, y); fx.lineTo(x + r * 0.45, y + r * 0.18); fx.moveTo(x + r * 0.28, y); fx.lineTo(x + r * 0.28, y + r * 0.15); fx.stroke();
+}
+function label(x, y, text, col, align = "left") {
+  fx.font = `600 ${W < 760 ? 11 : 12.5}px "JetBrains Mono", monospace`;
+  fx.textAlign = align; fx.fillStyle = col; fx.fillText(text, x, y);
+}
+function drawFilm(p, t) {
+  fx.clearRect(0, 0, W, H);
+  const { cx, cy, R, cr } = geo();
+  const c = p * 4;
+  const e0 = ease(clamp(c / 0.9)), e1 = clamp(c - 1), e2 = clamp(c - 2), e3 = clamp(c - 3);
+  const zoom = lerp(5.5, 1, e0);
+  const sweepX = lerp(cx - R * 1.5, cx + R * 1.5, ease(clamp(e2 / 0.85)));
+  const migrate = ease(clamp((e3 - 0.35) / 0.55));
+  // faint orbit rings
+  fx.save();
+  fx.globalAlpha = 0.35 * e0;
+  fx.strokeStyle = "#0b3d1f"; fx.lineWidth = 1;
+  for (let k = 1; k <= 3; k++) { fx.beginPath(); fx.arc(cx, cy, R * (0.4 * k), 0, Math.PI * 2); fx.stroke(); }
+  fx.restore();
+  // coins
+  const reps = {};
+  coins.forEach((o, i) => {
+    const x = cx + Math.cos(o.a) * o.r * R * zoom, y = cy + Math.sin(o.a) * o.r * R * zoom;
+    const r = cr * zoom * (i === 0 ? 1.15 : 1);
+    if (x < -r * 2 || x > W + r * 2 || y < -r * 2 || y > H + r * 2) return;
+    const appear = i === 0 ? 1 : clamp(e0 * 1.25 - o.r * 0.45);
+    if (appear <= 0) return;
+    const exposed = o.type !== "hash";
+    let heat = exposed ? clamp(e1 * 2.8 - o.r * 0.7) : 0; // 0 green → 1 orange
+    let cracked = exposed && c >= 2 && x < sweepX ? 1 : 0;
+    if (migrate > 0 && exposed) { const m = clamp(migrate * 1.4 - o.k * 0.4); heat *= 1 - m; if (m > 0.5) cracked = 0; }
+    const col = cracked ? mix(OR, RD, 0.6 + 0.4 * Math.sin(t / 90 + i)) : mix(GR, OR, heat);
+    fx.globalAlpha = appear * (exposed || c < 1 ? 1 : lerp(1, 0.55, clamp(e1 * 2)));
+    // disc
+    fx.fillStyle = "#010c05"; fx.beginPath(); fx.arc(x, y, r, 0, Math.PI * 2); fx.fill();
+    fx.lineWidth = Math.max(1.2, r * 0.13); fx.strokeStyle = col; fx.stroke();
+    if (cracked) {
+      const jx = (Math.random() - 0.5) * r * 0.15 * (reduce.matches ? 0 : 1);
+      fx.beginPath(); fx.moveTo(x - r * 0.6 + jx, y - r * 0.5); fx.lineTo(x - r * 0.05, y - r * 0.05); fx.lineTo(x - r * 0.25, y + r * 0.2); fx.lineTo(x + r * 0.5, y + r * 0.6); fx.stroke();
+    }
+    if (heat > 0.5 && !cracked) key(x, y, r, col); else if (!cracked) lock(x, y, r, col);
+    if (i === 0 && e0 < 0.9) { fx.globalAlpha = 1 - e0; label(x, y + r * 1.7, "your bitcoin", "#bfeccd", "center"); }
+    // shield glow on hashed coins as the wave passes
+    if (!exposed && c >= 2 && c < 3 && Math.abs(x - sweepX) < R * 0.18) {
+      fx.globalAlpha = 0.6 * (1 - Math.abs(x - sweepX) / (R * 0.18));
+      fx.strokeStyle = "#00ff66"; fx.lineWidth = 2; fx.beginPath(); fx.arc(x, y, r * 1.5, 0, Math.PI * 2); fx.stroke();
+    }
+    if (exposed && !reps[o.type] && x > cx + R * 0.35 && heat > 0.6) reps[o.type] = { x, y };
+    fx.globalAlpha = 1;
+  });
+  // chapter 2 callouts
+  if (W < 760 && c >= 1.2 && c < 3) {
+    fx.globalAlpha = clamp((c - 1.2) / 0.3);
+    key(26, 78, 16, "#f7931a"); label(42, 82, "key visible", "#ffcf8f");
+    lock(W / 2 + 14, 78, 16, "#00ff66"); label(W / 2 + 30, 82, "key hidden", "#bfeccd");
+    fx.globalAlpha = 1;
+  }
+  if (W >= 760 && c >= 1.3 && c < 2.2) {
+    const a = clamp((c - 1.3) / 0.3) * (c > 1.95 ? clamp((2.2 - c) / 0.25) : 1);
+    const names = { p2pk: "2009 coins", reuse: "reused address", taproot: "Taproot" };
+    fx.globalAlpha = a;
+    ["p2pk", "reuse", "taproot"].forEach((k, n) => {
+      const q = reps[k]; if (!q) return;
+      const lx = cx + R * 1.08, ly = cy + (n - 1) * R * 0.42;
+      fx.strokeStyle = "#f7931a"; fx.lineWidth = 1; fx.beginPath(); fx.moveTo(q.x, q.y); fx.lineTo(lx, ly); fx.lineTo(lx + 12, ly); fx.stroke();
+      label(lx + 16, ly + 4, names[k], "#ffcf8f");
+    });
+    fx.globalAlpha = 1;
+  }
+  // chapter 3: quantum wave sweep
+  if (c >= 2 && c < 3.05) {
+    const a = c > 2.85 ? clamp((3.05 - c) / 0.2) : clamp((c - 2) / 0.1);
+    fx.save(); fx.globalAlpha = a;
+    const g = fx.createLinearGradient(sweepX - R * 0.35, 0, sweepX + 4, 0);
+    g.addColorStop(0, "rgba(160,250,255,0)"); g.addColorStop(1, "rgba(160,250,255,.28)");
+    fx.fillStyle = g; fx.fillRect(sweepX - R * 0.35, cy - R * 1.3, R * 0.35, R * 2.6);
+    fx.strokeStyle = "rgba(190,252,255,.85)"; fx.lineWidth = 1.2;
+    for (let k = 0; k < 4; k++) {
+      fx.beginPath();
+      for (let yy = -R * 1.3; yy <= R * 1.3; yy += 6) {
+        const xx = sweepX - k * 9 + Math.sin(yy / (14 + k * 5) + t / 160 + k) * (6 + k * 3);
+        yy === -R * 1.3 ? fx.moveTo(xx, cy + yy) : fx.lineTo(xx, cy + yy);
+      }
+      fx.globalAlpha = a * (1 - k * 0.22); fx.stroke();
+    }
+    fx.globalAlpha = a; label(sweepX + 8, cy - R * 1.18, "quantum attack (future)", "#bffcff");
+    fx.restore();
+  }
+  // chapter 4: agents ring + radar
+  if (c >= 3) {
+    const a = clamp((c - 3) / 0.25);
+    const names = ["SCANNER", "SENTINEL", "ORACLE", "GUARDIAN", "HERALD"];
+    const AR = R * (W < 760 ? 1.06 : 1.25);
+    // radar pulse
+    if (!reduce.matches) {
+      const ph = (t / 1600) % 1;
+      fx.globalAlpha = a * (1 - ph) * 0.6; fx.strokeStyle = "#00ff66"; fx.lineWidth = 2;
+      fx.beginPath(); fx.arc(cx, cy, R * (0.2 + ph * 1.1), 0, Math.PI * 2); fx.stroke();
+    }
+    names.forEach((n, k) => {
+      const ang = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+      const nx = cx + Math.cos(ang) * AR, ny = cy + Math.sin(ang) * AR;
+      const ak = clamp(a * 1.6 - k * 0.12);
+      fx.globalAlpha = ak * 0.35; fx.strokeStyle = "#00ff66"; fx.lineWidth = 1;
+      fx.beginPath(); fx.moveTo(nx, ny); fx.lineTo(cx, cy); fx.stroke();
+      fx.globalAlpha = ak;
+      fx.fillStyle = "#000"; fx.beginPath(); fx.arc(nx, ny, cr * 1.1, 0, Math.PI * 2); fx.fill();
+      fx.strokeStyle = "#00ff66"; fx.lineWidth = 2; fx.stroke();
+      fx.fillStyle = "#00ff66"; fx.beginPath(); fx.arc(nx, ny, cr * 0.38 * (1 + 0.25 * Math.sin(t / 200 + k)), 0, Math.PI * 2); fx.fill();
+      const below = Math.sin(ang) > 0.3 && W >= 760;
+      label(nx, ny + (below ? cr * 2.4 : -cr * 1.7), n, "#bfeccd", "center");
+    });
+    fx.globalAlpha = 1;
+  }
+}
+function setChapter(i) {
+  if (i === shownChap) return; shownChap = i;
+  chaps.forEach((el, k) => { el.classList.toggle("on", k === i); el.setAttribute("aria-hidden", String(k !== i)); });
+  ticks.forEach((b, k) => b.classList.toggle("on", k === i));
+}
+function readScroll() {
+  const top = sec.offsetTop, span = sec.offsetHeight - innerHeight;
+  P = span > 0 ? clamp((scrollY - top) / span) : 0.86;
+  setChapter(Math.min(3, Math.floor(P * 4 + 0.08)));
+  prog.style.width = `${(clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)) * 100).toFixed(2)}%`;
+  // chapter numbers
+  const e1 = clamp(P * 4 - 1.1), e2 = clamp(P * 4 - 2.1);
+  $("#cntBtc").textContent = fmt(Math.round(6_900_000 * ease(clamp((P * 4 - 1.02) / 0.45))));
+  $("#meterBar").style.width = `${(66 * ease(clamp(e2 / 0.8))).toFixed(1)}%`; // log10(6,100)/log10(500,000) ≈ 66%
+}
+function loop(t) { filmRaf = requestAnimationFrame(loop); if (inView) drawFilm(P, t); }
+function startFilm() {
+  layout(); readScroll();
+  cancelAnimationFrame(filmRaf);
+  if (reduce.matches) {
+    chaps.forEach((el) => { el.classList.add("on"); el.removeAttribute("aria-hidden"); });
+    P = 0.49; $("#cntBtc").textContent = "6,900,000"; $("#meterBar").style.width = "66%";
+    drawFilm(0.49, 0); return;
+  }
+  shownChap = -1; readScroll();
+  filmRaf = requestAnimationFrame(loop);
+}
+addEventListener("scroll", () => { if (!reduce.matches) readScroll(); else prog.style.width = `${(clamp(scrollY / (document.documentElement.scrollHeight - innerHeight)) * 100).toFixed(2)}%`; }, { passive: true });
+const filmRO = new ResizeObserver(() => { layout(); if (reduce.matches) drawFilm(0.49, 0); }); filmRO.observe(fc);
+const filmIO = new IntersectionObserver((es) => { inView = es[0].isIntersecting; }); filmIO.observe(sec);
+reduce.addEventListener?.("change", startFilm);
+ticks.forEach((b) => b.addEventListener("click", () => {
+  const i = +b.dataset.go, span = sec.offsetHeight - innerHeight;
+  scrollTo({ top: sec.offsetTop + span * (i / 4 + (i ? 0.08 : 0)), behavior: reduce.matches ? "auto" : "smooth" });
+}));
+startFilm();
+}
 /* ---------------- Q-Day clock ---------------- */
 // ORACLE consensus (from core/src/agents/oracle.ts run on 2026-12-18): central 2035.6, band 2030–2045
 const Q = { year: 2035.6, low: 2030, high: 2045 };
