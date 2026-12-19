@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CANARY agent network</title>
+<meta name="claude:search" content="The CANARY agent network page shows five AI agents watching Bitcoin for quantum risk and how they talk to each other. An animated network map with message packets, a live message bus with inspectable signed JSON envelopes, agent conversations, the agent registry with real public keys, an in-browser Ed25519 verifier and a hash ledger. Black terminal look with green and orange.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="How CANARY's five AI agents talk to each other: signed messages, a shared bus, a public registry and reports anchored on Solana.">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#000;--line:#0b3d1f;--line2:#145c31;
+  --g:#00ff66;--dim:#5fae7d;--ink:#d4ffe2;--mute:#7fbf95;--soft:#bfeccd;
+  --or:#f7931a;--red:#ff3d3d;--amber:#ffc400;--cy:#8ff6ff;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --pix:"VT323","JetBrains Mono",ui-monospace,monospace;
+  --gut:max(5vw,16px);
+  --c-SCANNER:#00ff66;--c-SENTINEL:#ffc400;--c-ORACLE:#8ff6ff;--c-GUARDIAN:#b6ff6a;--c-HERALD:#f7931a;
+}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);overflow-x:clip}
+a{color:var(--g)}a:hover{color:#fff}
+::selection{background:var(--g);color:#000}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+h1,h2,h3{font-weight:800;line-height:1.08;margin:0;color:#eafff0}
+h2{font-size:clamp(26px,4vw,42px);letter-spacing:-.01em}
+h3{font-size:16px}
+p{margin:0 0 12px}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+.band{position:relative;padding-block:clamp(44px,6vw,90px);border-top:1px solid var(--line);background:linear-gradient(180deg,rgba(0,0,0,.9),rgba(1,10,4,.94))}
+.band header{display:grid;gap:10px;margin-bottom:clamp(20px,3vw,34px);max-width:860px}
+.kicker{color:var(--g);font-size:13px}
+.kicker::before{content:"> ";color:var(--dim)}
+.lede{color:var(--mute);font-size:16px;max-width:70ch}
+.tag{display:inline-block;font-size:11.5px;padding:1px 7px;border:1px solid var(--line2);color:var(--dim);border-radius:2px;white-space:nowrap}
+.tag.or{border-color:var(--or);color:var(--or)}
+.tag.g{border-color:var(--g);color:var(--g)}
+.note{font-size:12.5px;color:var(--dim)}
+.btn{font:700 14px var(--mono);min-height:44px;padding:9px 16px;border:1px solid var(--g);background:var(--g);color:#001a09;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:#7dffad}
+.btn.ghost{background:transparent;color:var(--g)}
+.btn.ghost:hover{background:rgba(0,255,102,.1);color:#eafff0}
+.btn.warn{border-color:var(--or);background:transparent;color:var(--or)}
+.btn.warn:hover{background:rgba(247,147,26,.12)}
+.panel{border:1px solid var(--line2);background:rgba(0,10,4,.92);border-radius:3px}
+.panel>.bar{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:var(--dim);padding:8px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+pre{margin:0;overflow:auto;font:12.5px/1.55 var(--mono);color:var(--soft)}
+code{font-family:var(--mono)}
+.k{color:var(--cy)}.s{color:#ffcf8f}.n{color:var(--g)}.b{color:var(--amber)}
+
+/* background + crt */
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.35}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.22) 3px);mix-blend-mode:multiply}
+main,footer,.top{position:relative;z-index:2}
+
+/* top */
+.top{position:sticky;top:0;z-index:40;padding-top:env(safe-area-inset-top,0px);background:rgba(0,0,0,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.top .wrap{display:flex;align-items:center;gap:14px;min-height:56px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#eafff0;text-decoration:none;letter-spacing:.06em;flex:none}
+.logo svg{width:26px;height:26px}
+.logo small{font-weight:500;font-size:12px;color:var(--g);letter-spacing:0}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;mask-image:linear-gradient(90deg,#000 85%,transparent)}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;color:var(--mute);text-decoration:none;font-size:13px;padding:10px 9px}
+.nav a:hover{color:var(--g)}
+.back{flex:none;font-size:12.5px;color:var(--g);text-decoration:none;border:1px solid var(--line2);padding:7px 10px;border-radius:2px}
+
+/* HERO NETWORK */
+.hero{padding-block:clamp(16px,2vw,28px) clamp(30px,4vw,56px);background:radial-gradient(ellipse at 55% 45%,rgba(0,255,102,.08),transparent 60%),rgba(0,0,0,.55)}
+.hero-top{display:flex;justify-content:space-between;align-items:end;gap:18px;flex-wrap:wrap;margin-bottom:16px}
+.hero h1{font-size:clamp(28px,3.8vw,46px);letter-spacing:-.02em}
+.hero h1 span{color:var(--g)}
+.hero .lede{margin-top:10px}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stats div{border:1px solid var(--line2);padding:8px 12px;background:rgba(0,12,5,.85);min-width:110px}
+.stats b{display:block;font:400 30px/1 var(--pix);color:var(--g);font-variant-numeric:tabular-nums}
+.stats small{font-size:11px;color:var(--dim)}
+.netgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}
+.netbox{position:relative;border:1px solid var(--line2);background:rgba(0,8,3,.88);border-radius:3px;overflow:hidden}
+#net{display:block;width:100%;height:min(560px,calc(100vh - 120px));min-height:440px}
+#net text{font-family:var(--mono)}
+#net .node{cursor:pointer}
+#net .node:focus{outline:none}
+#net .node:focus-visible .ring{stroke:#fff}
+.legend{position:absolute;left:12px;bottom:10px;display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);pointer-events:none}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.insp{display:flex;flex-direction:column}
+.insp .body{padding:14px;display:grid;gap:12px;align-content:start}
+.agent-h{display:flex;align-items:center;gap:10px}
+.agent-h .av{width:38px;height:38px;display:grid;place-items:center;font:400 26px/1 var(--pix);color:#000;border-radius:2px;flex:none}
+.agent-h b{font-size:16px;color:#eafff0;letter-spacing:.06em}
+.agent-h small{display:block;font-size:12px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 10px;font-size:12.5px}
+.kv dt{color:var(--dim)}
+.kv dd{margin:0;color:var(--soft);overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:11px;padding:1px 6px;border:1px solid var(--line2);color:var(--cy)}
+.minilog{font-size:11.5px;color:var(--soft);display:grid;gap:3px;max-height:150px;overflow:hidden}
+.minilog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minilog i{font-style:normal;color:var(--dim)}
+
+/* BUS */
+.busgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:600 11.5px var(--mono);background:transparent;color:var(--dim);border:1px solid var(--line2);padding:5px 9px;min-height:34px;cursor:pointer;border-radius:2px}
+.filters button[aria-pressed=true]{color:#000;background:var(--g);border-color:var(--g)}
+.feed{height:440px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:6px 0}
+.row{display:grid;grid-template-columns:70px minmax(0,150px) minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:12px;padding:5px 14px;border:0;background:transparent;color:var(--soft);text-align:left;font-family:var(--mono);cursor:pointer;width:100%;border-left:2px solid transparent}
+.row:hover,.row.sel{background:rgba(0,255,102,.07);border-left-color:var(--g)}
+.row time{color:var(--dim)}
+.row .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tp{color:var(--cy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ok{color:var(--g);text-align:right;white-space:nowrap}
+.row.new{animation:flash .9s}
+@keyframes flash{0%{background:rgba(0,255,102,.25)}100%{background:transparent}}
+.env{padding:14px;display:grid;gap:10px}
+.env pre{max-height:360px;background:#000;border:1px solid var(--line);padding:12px}
+.verif{display:flex;gap:8px;align-items:center;font-size:12.5px;flex-wrap:wrap}
+
+/* CONVERSATIONS */
+.convgrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px}
+.scen{display:grid;gap:8px;align-content:start}
+.scen button{font:600 13px var(--mono);text-align:left;background:rgba(0,10,4,.9);color:var(--soft);border:1px solid var(--line2);padding:12px 14px;cursor:pointer;border-radius:2px;min-height:48px}
+.scen button small{display:block;font-weight:400;color:var(--dim);font-size:11.5px;margin-top:2px}
+.scen button[aria-pressed=true]{border-color:var(--g);color:#eafff0;box-shadow:0 0 24px rgba(0,255,102,.08) inset}
+.thread{height:560px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.msg{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;animation:rise .35s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.msg .av{width:36px;height:36px;display:grid;place-items:center;font:400 24px/1 var(--pix);color:#000;border-radius:2px}
+.msg .hd{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:12px}
+.msg .hd b{color:#eafff0;letter-spacing:.05em}
+.msg .hd .to{color:var(--dim)}
+.msg .hd .tp{color:var(--cy)}
+.msg .bubble{margin-top:4px;border:1px solid var(--line2);background:rgba(0,16,7,.9);padding:10px 12px;font-size:13.5px;color:#d9ffe6;max-width:640px}
+.msg .meta{font-size:10.5px;color:var(--dim);margin-top:4px;overflow-wrap:anywhere}
+.msg.sys .bubble{border-style:dashed;color:var(--mute)}
+.typing{font-size:12px;color:var(--dim)}
+.typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--g);margin-left:3px;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{50%{opacity:.2}}
+
+/* REGISTRY */
+.tablewrap{overflow-x:auto;border:1px solid var(--line2)}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:rgba(0,10,4,.92)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:11.5px}
+td code{color:var(--soft);overflow-wrap:anywhere}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);margin-right:6px;animation:blink 1.8s infinite}
+.reggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+.reggrid pre{padding:14px;max-height:340px}
+.hashline{padding:12px 14px;font-size:12.5px;color:var(--soft);display:grid;gap:6px;border-top:1px solid var(--line)}
+.hashline code{color:var(--g);overflow-wrap:anywhere}
+
+/* PROTOCOL */
+.pipe{display:grid;gap:10px}
+.stage{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.stage>b{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--g);font:400 28px/1 var(--pix);color:var(--g)}
+.stage h3{margin:2px 0 6px;color:var(--g)}
+.stage p{font-size:13.5px;color:var(--soft);margin:0 0 8px}
+.stage pre{background:#000;border:1px solid var(--line);padding:10px 12px;max-height:220px;white-space:pre-wrap;overflow-wrap:anywhere}
+.vgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.vctl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.vres{display:grid;gap:6px}
+.vres div{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);padding:8px 12px;font-size:12.5px;background:rgba(0,10,4,.9)}
+.vres div b{letter-spacing:.05em}
+.vres .ok{color:var(--g)}.vres .bad{color:var(--red)}.vres .wait{color:var(--dim)}
+.vres code{color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* LEDGER */
+.ledger{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;padding:6px 2px 14px}
+.blk{flex:none;width:230px;scroll-snap-align:start;border:1px solid var(--line2);background:rgba(0,10,4,.94);padding:12px;font-size:11.5px;display:grid;gap:4px;position:relative}
+.blk+.blk{margin-left:34px}
+.blk+.blk::before{content:"";position:absolute;left:-35px;top:50%;width:34px;height:2px;background:repeating-linear-gradient(90deg,var(--g) 0 6px,transparent 6px 10px)}
+.blk.real{border-color:var(--g);box-shadow:0 0 24px rgba(0,255,102,.08) inset}
+.blk.newb{animation:rise .5s}
+.blk h4{margin:0;font-size:13px;color:#eafff0;display:flex;justify-content:space-between;gap:6px}
+.blk code{color:var(--soft);overflow-wrap:anywhere}
+.blk .lbl{color:var(--dim)}
+
+footer{border-top:1px solid var(--line);padding-block:32px calc(32px + env(safe-area-inset-bottom,0px));background:#000;font-size:12.5px;color:var(--dim)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:1020px){
+  .netgrid,.busgrid,.vgrid,.reggrid{grid-template-columns:minmax(0,1fr)}
+  .convgrid{grid-template-columns:minmax(0,1fr)}
+  .scen{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  #net{height:620px}
+  .scen{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:58px minmax(0,1fr) 46px;gap:8px;padding:6px 12px}
+  .row .rt{grid-column:2;grid-row:1}
+  .row .tp{grid-column:2;grid-row:2}
+  .row time{grid-row:1/3}
+  .row .ok{grid-row:1/3;grid-column:3}
+  .feed{height:420px}
+  .thread{height:520px;padding:12px}
+  .stats div{min-width:0;flex:1 1 40%}
+  .vres div{grid-template-columns:84px minmax(0,1fr)}
+  .vres div span:last-child{grid-column:1/-1}
+  .stage{grid-template-columns:34px minmax(0,1fr)}
+  .stage>b{width:34px;height:34px;font-size:22px}
+  .back span{display:none}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(7.5em + 12px)}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--dim);font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  #rain{display:none}
+  .thread{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+
+<div class="top">
+  <div class="wrap">
+    <a class="logo" href="index.html" aria-label="CANARY home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 19c0-6 4-10 9-10 3 0 5 1 6 3l5-1-3 3c1 5-3 11-10 11-2 0-4 0-5-1l-4 3 1-4c-1-1-1-2 1-4z" fill="#00ff66"/><circle cx="20" cy="13" r="1.6" fill="#000"/><path d="M27 11l3 1-3 1z" fill="#f7931a"/></svg>
+      <span>CANARY <small>// agents</small></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#network">Network</a><a href="#bus">Message bus</a><a href="#talk">Conversations</a><a href="#registry">Registry</a><a href="#protocol">Verify</a><a href="#ledger">Ledger</a>
+    </nav>
+    <a class="back" href="index.html">&larr; <span>Main site</span></a>
+  </div>
+</div>
+
+<main>
+<!-- NETWORK -->
+<section class="hero" id="network">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <p class="kicker">canary // agent network</p>
+        <h1 style="margin-top:10px">Five agents. One signed <span>conversation.</span></h1>
+        <p class="lede">Every message an agent sends is a signed JSON envelope on a shared bus. Other agents subscribe to what they need. Anything that matters gets fingerprinted and stamped on Solana. Click any node.</p>
+      </div>
+      <div class="stats" aria-live="off">
+        <div><b id="stMsgs">0</b><small>messages this visit</small></div>
+        <div><b id="stRate">0</b><small>msgs / min</small></div>
+        <div><b id="stAnch">0</b><small>queued to anchor</small></div>
+        <div><b>5/5</b><small>agents online</small></div>
+      </div>
+    </div>
+    <div class="netgrid">
+      <div class="netbox">
+        <svg id="net" role="img" aria-label="Network map: data sources on one side feed the five agents, which exchange signed messages over a central bus. The bus writes fingerprints to Solana and sends alerts to people."></svg>
+        <div class="legend"><span><i style="background:var(--g)"></i>report</span><span><i style="background:var(--cy)"></i>query / reply</span><span><i style="background:var(--or)"></i>alert</span><span><i style="background:#fff"></i>anchor</span></div>
+      </div>
+      <aside class="panel insp" aria-live="polite">
+        <div class="bar"><span>NODE INSPECTOR</span><span class="tag">click a node</span></div>
+        <div class="body" id="insp"></div>
+      </aside>
+    </div>
+    <p class="note" style="margin-top:10px"><span class="tag or">SIMULATED TRAFFIC</span> The flow here is a believable replay of what the runtime does. The message format, keys and signatures further down are real.</p>
+  </div>
+</section>
+
+<!-- BUS -->
+<section class="band" id="bus">
+  <div class="wrap">
+    <header>
+      <p class="kicker">message bus</p>
+      <h2>Every word is a signed envelope.</h2>
+      <p class="lede">Agents never edit each other's messages. Each one has a topic, a sequence number, a SHA-256 fingerprint and an Ed25519 signature. Click a line to open the envelope.</p>
+    </header>
+    <div class="busgrid">
+      <div class="panel">
+        <div class="bar"><span>BUS // topic stream</span><div class="filters" id="filters" aria-label="Filter by agent"></div></div>
+        <div class="feed" id="feed" role="log" aria-live="off"></div>
+      </div>
+      <div class="panel">
+        <div class="bar"><span>ENVELOPE</span><span id="envTag" class="tag">select a message</span></div>
+        <div class="env">
+          <pre id="envJson">{ "hint": "click a message on the left" }</pre>
+          <div class="verif" id="envVer"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONVERSATIONS -->
+<section class="band" id="talk">
+  <div class="wrap">
+    <header>
+      <p class="kicker">agents in dialogue</p>
+      <h2>How they reason together.</h2>
+      <p class="lede">No agent decides alone. SENTINEL asks ORACLE for context before it raises an alarm. GUARDIAN asks SCANNER before it tells you anything. HERALD only speaks once the facts are signed.</p>
+      <p class="note"><span class="tag or">EXAMPLE SCENARIOS</span> Scripted to show the protocol. Block heights, papers and addresses are illustrative.</p>
+    </header>
+    <div class="convgrid">
+      <div class="scen" id="scen"></div>
+      <div class="panel">
+        <div class="bar"><span id="thTitle">THREAD</span><button class="btn ghost" id="replay" type="button" style="min-height:34px;padding:4px 10px;font-size:12px">Replay</button></div>
+        <div class="thread" id="thread" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTRY -->
+<section class="band" id="registry">
+  <div class="wrap">
+    <header>
+      <p class="kicker">agent registry</p>
+      <h2>Who is allowed to speak.</h2>
+      <p class="lede">The registry says which key speaks for which agent, and what each one may publish. A message signed by any other key is ignored. The registry itself is fingerprinted and anchored, so nobody can swap a key quietly.</p>
+    </header>
+    <div class="tablewrap">
+      <table class="stack">
+        <thead><tr><th>Agent</th><th>Signer key (= Solana address)</th><th>Job</th><th>Runs</th><th>Publishes</th><th>Listens to</th><th>Last report</th></tr></thead>
+        <tbody id="regBody"></tbody>
+      </table>
+    </div>
+    <div class="reggrid">
+      <div class="panel">
+        <div class="bar"><span>registry.json</span><span class="tag g">REAL KEYS</span></div>
+        <pre id="regJson"></pre>
+        <div class="hashline"><span>SHA-256 of this file, computed in your browser:</span><code id="regHash">…</code><span>Anchored with memo:</span><code id="regMemo">…</code></div>
+      </div>
+      <div class="panel">
+        <div class="bar"><span>On-chain registry (phase 2)</span><span class="tag">ANCHOR PROGRAM</span></div>
+        <pre>PDA ["registry"]      authority: multisig → DAO
+PDA ["agent", NAME]   signer · seq · last_hash · active
+
+<span class="k">record_report</span>(seq, kind, report_hash, prev_hash)
+  require signer   == agent.signer   <span class="n">// only that agent</span>
+  require seq      == agent.seq + 1  <span class="n">// no gaps</span>
+  require prev_hash == agent.last_hash <span class="n">// hash chain</span>
+
+<span class="k">rotate_signer</span>(new_key)   authority only
+<span class="k">set_active</span>(false)        authority only</pre>
+        <div class="hashline"><span>Status: passes <code style="color:var(--soft)">cargo check</code>. Not deployed, not audited. Phase 1 uses plain memos.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROTOCOL / VERIFY -->
+<section class="band" id="protocol">
+  <div class="wrap">
+    <header>
+      <p class="kicker">protocol // verify it yourself</p>
+      <h2>Don't trust the agents. Check them.</h2>
+      <p class="lede">These are five real reports from a run of the agent runtime. Your browser re-computes each fingerprint and checks each signature with real Ed25519. Then try tampering with one.</p>
+    </header>
+    <div class="vgrid">
+      <div class="pipe" id="pipe"></div>
+      <div>
+        <div class="vctl">
+          <button class="btn" id="vAll" type="button">Verify all 5 reports</button>
+          <button class="btn warn" id="vTamper" type="button">Tamper with ORACLE</button>
+          <button class="btn ghost" id="vReset" type="button">Reset</button>
+        </div>
+        <div class="vres" id="vres"></div>
+        <p class="note" id="vNote" style="margin-top:10px">Runs entirely in your browser with WebCrypto. Nothing is sent anywhere.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEDGER -->
+<section class="band" id="ledger">
+  <div class="wrap">
+    <header>
+      <p class="kicker">anchor ledger</p>
+      <h2>A chain of fingerprints.</h2>
+      <p class="lede">Each report's fingerprint goes into a Solana memo, signed by the agent's own key. Green blocks are the real reports above. Grey ones are simulated traffic.</p>
+    </header>
+    <div class="ledger" id="ledgerRow" tabindex="0" aria-label="Ledger of anchored reports, scroll sideways or use the arrow keys"></div>
+    <div style="display:flex;gap:8px;margin:2px 0 12px"><button class="btn ghost" type="button" id="lgPrev" aria-label="Earlier blocks">&larr;</button><button class="btn ghost" type="button" id="lgNext" aria-label="Later blocks">&rarr;</button></div>
+    <p class="note">Memo format <code style="color:var(--g)">CANARY:v1:&lt;AGENT&gt;:&lt;kind&gt;:&lt;seq&gt;:&lt;sha256&gt;</code>. Devnet transactions are pending: the fee wallet needs test SOL.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>CANARY · warnings and education, not financial advice · we never ask for keys or seed phrases</span>
+    <a href="index.html">&larr; Back to the main site</a>
+  </div>
+</footer>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll(".stack td:not([data-l])")){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest("table").rows[0].cells[i]?.textContent||""}}).observe(document,{childList:true,subtree:true})</script>
+<script>window.CANARY_REPORTS = [{"body":{"v":1,"agent":"SCANNER","kind":"scan","seq":1,"createdAt":"2026-12-18T22:01:09.464Z","sample":true,"data":{"outputs":5000,"totalBtc":67107.79323143,"exposedBtc":25140.12182279,"exposedShare":0.3746,"byClass":{"hashed_unspent":{"outputs":3285,"btc":41967.67140864},"reused":{"outputs":1133,"btc":14054.51385529},"taproot":{"outputs":369,"btc":435.6079675},"p2pk":{"outputs":213,"btc":10650}}}},"sha256":"024391c125169bcea68d23fd2870e64533e375a993815c4a3620ac26e729db64","signer":"5vhrnuQWynQz6rL4YqQkeoyTv2qMZUeQV9RqZbS6Bpu3","sig":"57ikVS8VAWM5cB35qbti8aopTJ7Z8vQ56HBSLaB9pmiKjGPTsMaFRkQpAunnQuP5geHJcYxef9QuV6Wb673UW45y"},{"body":{"v":1,"agent":"SENTINEL","kind":"alert","seq":1,"createdAt":"2026-12-18T22:01:09.499Z","sample":false,"data":{"level":"GREEN","watched":3,"moved24h":0,"movedBtc24h":0,"checks":[{"label":"Block 1 coinbase","btc":50,"spentOutputs":0},{"label":"Block 2 coinbase","btc":50,"spentOutputs":0},{"label":"Block 9 coinbase (its key paid Hal Finney in block 170)","btc":50,"spentOutputs":5}]}},"sha256":"32ef63148d6328e4ca655bf749375a7cb676cd1ad5b482e46317b4400f7b0c9a","signer":"FymZQMZLv7sJkAqghJms179btkwfgY1Ay78miyiHYoac","sig":"3RyarVX2AVffkvJHQZTB8oPq6U7s6CWc4j4mS3FJrdnEeSpLckWR9gdtFVbQ2VB6NHDBmbZGHcu3EgmjHgrtZFLt"},{"body":{"v":1,"agent":"ORACLE","kind":"qday","seq":1,"createdAt":"2026-12-18T22:01:09.770Z","sample":false,"data":{"year":2035.6,"low":2030,"high":2045,"doublingYears":0.87,"bestPhysical":6100,"neededPhysical":500000,"reasoning":["Biggest announced machine: 6,100 physical qubits. Latest estimate to break one key: under 500,000 (Google Quantum AI et al., arXiv:2603.28846).","Frontier qubit count doubles roughly every 0.9 years; straight-line trend crosses the line around 2032.","Qubit counts flatter progress: error correction is the real wall, so the trend is pushed back 3 years and weighted 35%.","Published timelines average 2036; earliest credible date cited is 2030."]}},"sha256":"6f55ca7cafc7aa3070653ca5fae2b91b44e149b5ea7b4ba79f5e8dda883d0de0","signer":"9zh3n6bCvShTDip3hMAWdTTNaD4mnUigSWRpterNp3ao","sig":"Cj3ngGeFckhjqTjwZ4ixrwLqk8G1z2XTocqi3XvWkzAiwhyiktFxZYm8Ng3mMPq6TvxQB2wZZ7uFvCxm6B429EY"},{"body":{"v":1,"agent":"GUARDIAN","kind":"watch","seq":1,"createdAt":"2026-12-18T22:01:09.791Z","sample":false,"data":{"checked":3,"results":[{"addressHash":"fc5b752bab86bbc6","type":"p2pkh","level":"critical","live":true},{"addressHash":"5b928abc1952ff1a","type":"p2wpkh","level":"critical","live":true},{"addressHash":"d8f1e3c3f2d2dc9f","type":"p2tr","level":"watch","live":true}]}},"sha256":"4575533b79c30e6625d8e7c7df8e218468f7c364e33669b6f9c67f2119e744e7","signer":"ADXqj3Jrs4yzn6oVmhw545J52LQ4KrYUaB7cX29jikWN","sig":"3MDMPBELiwXVEEeHTVVFoNWmtep9Nx61Rzm2rZVneS7uHsiSixMSKEZombfSxbtwRfC4F3523SGTqGZkFyjRBU58"},{"body":{"v":1,"agent":"HERALD","kind":"briefing","seq":1,"createdAt":"2026-12-18T22:01:10.017Z","sample":false,"data":{"title":"CANARY briefing 2026-12-18","lines":["Alert level: GREEN. The old coins are still asleep.","Q-Day clock: around 2035 (could be 2030\u20132045). An estimate, not a prophecy.","Exposed share of scanned value: 37.5%.","Check your address at canary (watch-only). We never ask for keys or seed phrases."],"delivered":[]}},"sha256":"19eb36ba154c0e4b7a8d734f3673d2ec74701720cd169071cc05bdd9852f7051","signer":"2ux9RAXjdSLmUHV8zZGvq5LbT2bZUy2c8ET7wCnW9DRJ","sig":"4cRYRX6SC8y74cBtgTPdeoc4HT8CmBJRHy8BZmXyYC2VcXxhXUReJeyZjVMudJKsCNZoBHKgW4E5eiubFqSk2tsH"}];</script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = (n) => n.toLocaleString("en-US");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const rnd = Math.random, pick = (a) => a[(rnd() * a.length) | 0], rint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const HEX = "0123456789abcdef", B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+const rhex = (n) => Array.from({ length: n }, () => HEX[(rnd() * 16) | 0]).join("");
+const rb58 = (n) => Array.from({ length: n }, () => B58[(rnd() * 58) | 0]).join("");
+const pad = (n) => String(n).padStart(2, "0");
+const clock = () => { const d = new Date(); return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`; };
+const REPORTS = window.CANARY_REPORTS || [];
+const KEY = Object.fromEntries(REPORTS.map((r) => [r.body.agent, r.signer]));
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+/* ---------- agents ---------- */
+const AG = {
+  SCANNER: { j: "Sorts every unspent coin by quantum exposure", runs: "every block (~10 min)", pub: ["scan.block", "scan.p2pk", "reply.history"], sub: ["chain.block", "query.history"], src: "Bitcoin node" },
+  SENTINEL: { j: "Watches Satoshi-era coins, owns the alert level", runs: "every 2 min", pub: ["chain.event", "alert.level", "query.context"], sub: ["scan.p2pk", "reply.context", "mempool.tx"], src: "mempool" },
+  ORACLE: { j: "Reads the quantum race, keeps the Q-Day clock", runs: "every 6 h", pub: ["paper.parsed", "qday.update", "reply.context"], sub: ["feed.arxiv", "feed.labs", "query.context"], src: "arXiv + labs" },
+  GUARDIAN: { j: "Watches addresses people submit (watch-only)", runs: "every 5 min", pub: ["watch.verdict", "query.history"], sub: ["watch.request", "reply.history", "alert.level"], src: "users" },
+  HERALD: { j: "Turns signed facts into plain words for humans", runs: "daily + on alert", pub: ["briefing.draft", "notify.user"], sub: ["alert.level", "qday.update", "watch.verdict"], src: "—" },
+};
+const NAMES = Object.keys(AG);
+const col = (n) => css(`--c-${n}`) || "#00ff66";
+const CODE = { SCANNER: "SC", SENTINEL: "SE", ORACLE: "OR", GUARDIAN: "GU", HERALD: "HE", USER: "U", ANCHOR: "⛓" };
+const seq = Object.fromEntries(NAMES.map((n) => [n, 1]));
+const recent = Object.fromEntries(NAMES.map((n) => [n, []]));
+
+/* ---------- rain (light) ---------- */
+{
+  const cv = $("#rain"), cx = cv.getContext("2d"); let cols = [], raf = 0, last = 0;
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = innerWidth * d; cv.height = innerHeight * d; cx.setTransform(d, 0, 0, d, 0, 0); cols = Array.from({ length: Math.ceil(innerWidth / 16) }, () => ({ y: rnd() * -50, s: rhex(64), v: 0.3 + rnd() * 0.5 })); };
+  const draw = (t) => { raf = requestAnimationFrame(draw); if (t - last < 60) return; last = t; cx.fillStyle = "rgba(0,0,0,.1)"; cx.fillRect(0, 0, innerWidth, innerHeight); cx.font = "14px monospace"; cx.fillStyle = "#00ff66"; cols.forEach((c, x) => { cx.fillText(c.s[(c.y | 0) % 64], x * 16, c.y * 16); c.y += c.v; if (c.y * 16 > innerHeight && rnd() > 0.97) { c.y = 0; c.s = rhex(64); } }); };
+  const go = () => { cancelAnimationFrame(raf); if (reduce.matches || document.hidden) { cv.style.display = "none"; return; } cv.style.display = ""; size(); raf = requestAnimationFrame(draw); };
+  addEventListener("resize", () => !reduce.matches && size()); document.addEventListener("visibilitychange", go); go();
+}
+
+/* ---------- network map ---------- */
+const svg = $("#net");
+let NODES = {}, EDGES = [], packets = [], selected = "SENTINEL";
+function layout() {
+  const W = svg.clientWidth, H = svg.clientHeight, narrow = W < 640;
+  const n = {};
+  const cx = W / 2, cy = narrow ? H * 0.5 : H * 0.5, R = narrow ? Math.min(W * 0.36, 150) : Math.min(W * 0.2, H * 0.36);
+  n.BUS = { x: cx, y: cy, kind: "bus", label: "SIGNED BUS" };
+  NAMES.forEach((a, i) => { const ang = -Math.PI / 2 + (i * 2 * Math.PI) / 5; n[a] = { x: cx + Math.cos(ang) * R, y: cy + Math.sin(ang) * R, kind: "agent", label: a }; });
+  const srcs = [["BTC", "BITCOIN NODE"], ["MEM", "MEMPOOL"], ["ARX", "arXiv + LABS"], ["USR", "USERS"]];
+  const outs = [["SOL", "SOLANA MEMO"], ["TG", "TELEGRAM / X"], ["WEB", "WEBSITE"]];
+  if (narrow) {
+    srcs.forEach(([k, l], i) => (n[k] = { x: W * (0.14 + i * 0.24), y: 44, kind: "src", label: l }));
+    outs.forEach(([k, l], i) => (n[k] = { x: W * (0.2 + i * 0.3), y: H - 52, kind: "out", label: l }));
+  } else {
+    srcs.forEach(([k, l], i) => (n[k] = { x: Math.max(70, W * 0.09), y: H * (0.17 + i * 0.22), kind: "src", label: l }));
+    outs.forEach(([k, l], i) => (n[k] = { x: Math.min(W - 70, W * 0.91), y: H * (0.27 + i * 0.23), kind: "out", label: l }));
+  }
+  NODES = n;
+  EDGES = [["BTC", "SCANNER"], ["MEM", "SENTINEL"], ["MEM", "GUARDIAN"], ["ARX", "ORACLE"], ["USR", "GUARDIAN"], ...NAMES.map((a) => [a, "BUS"]), ["BUS", "SOL"], ["HERALD", "TG"], ["BUS", "WEB"]];
+  drawStatic(W, H, narrow);
+}
+function drawStatic(W, H, narrow) {
+  const r = narrow ? 24 : 32;
+  let s = `<defs><radialGradient id="busg"><stop offset="0" stop-color="#00ff66" stop-opacity=".35"/><stop offset="1" stop-color="#00ff66" stop-opacity="0"/></radialGradient></defs>`;
+  // grid
+  for (let x = 0; x < W; x += 40) s += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#062a14" stroke-width="1"/>`;
+  for (let y = 0; y < H; y += 40) s += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="#062a14" stroke-width="1"/>`;
+  EDGES.forEach(([a, b]) => { const A = NODES[a], B = NODES[b]; s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#145c31" stroke-width="1.4" stroke-dasharray="3 5"/>`; });
+  // agent-agent ring (direct queries)
+  NAMES.forEach((a, i) => { const A = NODES[a], B = NODES[NAMES[(i + 1) % 5]]; s += `<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}" stroke="#0b3d1f" stroke-width="1"/>`; });
+  const B = NODES.BUS;
+  s += `<circle cx="${B.x}" cy="${B.y}" r="${r * 2.6}" fill="url(#busg)"/>`;
+  s += `<circle id="busRing" cx="${B.x}" cy="${B.y}" r="${r * 1.25}" fill="#000" stroke="#00ff66" stroke-width="2"/>`;
+  s += `<text x="${B.x}" y="${B.y - 3}" fill="#00ff66" font-size="${narrow ? 9.5 : 11}" text-anchor="middle" font-weight="700">SIGNED</text><text x="${B.x}" y="${B.y + 11}" fill="#00ff66" font-size="${narrow ? 9.5 : 11}" text-anchor="middle" font-weight="700">BUS</text>`;
+  Object.entries(NODES).forEach(([k, n]) => {
+    if (n.kind === "agent") {
+      const c = col(k);
+      s += `<g class="node" data-n="${k}" tabindex="0" role="button" aria-label="${k} agent">`;
+      s += `<circle class="halo" cx="${n.x}" cy="${n.y}" r="${r + 9}" fill="none" stroke="${c}" stroke-opacity="${k === selected ? 0.9 : 0}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+      s += `<circle class="ring" cx="${n.x}" cy="${n.y}" r="${r}" fill="#010c05" stroke="${c}" stroke-width="2.4"/>`;
+      s += `<text x="${n.x}" y="${n.y + (narrow ? 7 : 9)}" fill="${c}" font-size="${narrow ? 20 : 26}" text-anchor="middle" style="font-family:VT323,monospace">${CODE[k]}</text>`;
+      const below = n.y > B.y + 5;
+      s += `<text x="${n.x}" y="${below ? n.y + r + 17 : n.y - r - 9}" fill="#eafff0" font-size="${narrow ? 10.5 : 12}" text-anchor="middle" font-weight="700" letter-spacing="1">${k}</text>`;
+      s += `<circle class="pulse" cx="${n.x + r * 0.72}" cy="${n.y - r * 0.72}" r="4" fill="${c}"/></g>`;
+    } else if (n.kind !== "bus") {
+      const w = narrow ? 70 : 112, h = narrow ? 30 : 34;
+      s += `<rect x="${n.x - w / 2}" y="${n.y - h / 2}" width="${w}" height="${h}" fill="#000" stroke="${n.kind === "out" && k === "SOL" ? "#fff" : "#145c31"}" stroke-width="1.2"/>`;
+      s += `<text x="${n.x}" y="${n.y + 4}" fill="${n.kind === "src" ? "#7fbf95" : "#d4ffe2"}" font-size="${narrow ? 8.5 : 10.5}" text-anchor="middle">${n.label}</text>`;
+    }
+  });
+  s += `<g id="pk"></g>`;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = s;
+  svg.querySelectorAll(".node").forEach((g) => {
+    const sel = () => select(g.dataset.n);
+    g.addEventListener("click", sel);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sel(); } });
+  });
+}
+function select(n) {
+  selected = n;
+  svg.querySelectorAll(".node").forEach((g) => g.querySelector(".halo").setAttribute("stroke-opacity", g.dataset.n === n ? 0.9 : 0));
+  renderInsp();
+}
+function renderInsp() {
+  const a = AG[selected], k = KEY[selected] || "—";
+  $("#insp").innerHTML = `<div class="agent-h"><span class="av" style="background:${col(selected)}">${CODE[selected]}</span><div><b>${selected}</b><small>${esc(a.j)}</small></div></div>
+  <dl class="kv"><dt>status</dt><dd><span class="dot"></span>online</dd><dt>signer</dt><dd><code>${esc(k)}</code></dd><dt>runs</dt><dd>${esc(a.runs)}</dd><dt>next seq</dt><dd>${fmt(seq[selected])}</dd></dl>
+  <div><div class="note" style="margin-bottom:4px">publishes</div><div class="chips">${a.pub.map((t) => `<span>${t}</span>`).join("")}</div></div>
+  <div><div class="note" style="margin-bottom:4px">listens to</div><div class="chips">${a.sub.map((t) => `<span style="color:var(--soft)">${t}</span>`).join("")}</div></div>
+  <div><div class="note" style="margin-bottom:4px">last messages</div><div class="minilog">${recent[selected].slice(-6).reverse().map((m) => `<div><i>${m.t}</i> ${esc(m.topic)} → ${esc(m.to)}</div>`).join("") || "<div><i>waiting…</i></div>"}</div></div>`;
+}
+const PCOL = { report: "#00ff66", query: "#8ff6ff", alert: "#f7931a", anchor: "#ffffff" };
+function sendPacket(from, to, kind, label, delay = 0) {
+  if (reduce.matches || !NODES[from] || !NODES[to]) return;
+  packets.push({ from, to, kind, label, t0: performance.now() + delay, dur: 900 + rnd() * 300 });
+}
+function animate(now) {
+  requestAnimationFrame(animate);
+  const g = $("#pk"); if (!g) return;
+  let s = "";
+  packets = packets.filter((p) => now < p.t0 + p.dur);
+  for (const p of packets) {
+    if (now < p.t0) continue;
+    const A = NODES[p.from], B = NODES[p.to], u = (now - p.t0) / p.dur, e = u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2;
+    const x = A.x + (B.x - A.x) * e, y = A.y + (B.y - A.y) * e, c = PCOL[p.kind];
+    const tx = A.x + (B.x - A.x) * Math.max(0, e - 0.08), ty = A.y + (B.y - A.y) * Math.max(0, e - 0.08);
+    s += `<line x1="${tx}" y1="${ty}" x2="${x}" y2="${y}" stroke="${c}" stroke-width="3" stroke-linecap="round" opacity=".55"/>`;
+    s += `<circle cx="${x}" cy="${y}" r="4.2" fill="${c}"/>`;
+    if (p.label && u > 0.15 && u < 0.85 && svg.clientWidth > 640) s += `<text x="${x + 8}" y="${y - 7}" fill="${c}" font-size="10.5" opacity=".9">${p.label}</text>`;
+  }
+  g.innerHTML = s;
+  const pulse = 1 + 0.06 * Math.sin(now / 300);
+  const br = $("#busRing"); if (br && !reduce.matches) br.setAttribute("stroke-width", (2 * pulse).toFixed(2));
+}
+const netRO = new ResizeObserver(() => layout()); netRO.observe(svg);
+requestAnimationFrame(animate);
+
+/* ---------- ledger ---------- */
+let blockNo = 0;
+function addBlock({ agent, kind, seq: sq, sha, real }) {
+  const row = $("#ledgerRow"); blockNo++;
+  const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 40;
+  row.insertAdjacentHTML("beforeend", `<div class="blk${real ? " real" : ""}${real ? "" : " newb"}"><h4><span>#${blockNo}</span><span class="tag ${real ? "g" : ""}">${real ? "real" : "sim"}</span></h4>
+  <div><b style="color:${col(agent)}">${agent}</b> · ${esc(kind)} #${sq}</div>
+  <div class="lbl">sha256</div><code>${sha.slice(0, 32)}…</code>
+  <div class="lbl">memo</div><code>CANARY:v1:${agent}:${esc(kind)}:${sq}:${sha.slice(0, 8)}…</code>
+  <div class="lbl">tx</div><code>${real ? "pending (devnet)" : rb58(10) + "… (sim)"}</code></div>`);
+  while (row.children.length > 40) row.children[5]?.remove();
+  if (atEnd && !reduce.matches) row.scrollTo({ left: row.scrollWidth, behavior: "smooth" });
+}
+REPORTS.forEach((r) => addBlock({ agent: r.body.agent, kind: r.body.kind, seq: r.body.seq, sha: r.sha256, real: true }));
+{
+  const row = $("#ledgerRow"), by = (d) => row.scrollBy({ left: d * 264, behavior: reduce.matches ? "auto" : "smooth" });
+  $("#lgPrev").addEventListener("click", () => by(-1)); $("#lgNext").addEventListener("click", () => by(1));
+  row.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") { e.preventDefault(); by(-1); } if (e.key === "ArrowRight") { e.preventDefault(); by(1); } });
+}
+
+/* ---------- bus + traffic ---------- */
+let filter = "ALL", total = 0, anchQ = 0, times = [];
+const msgs = [];
+$("#filters").innerHTML = ["ALL", ...NAMES].map((n) => `<button type="button" data-f="${n}" aria-pressed="${n === "ALL"}">${n}</button>`).join("");
+$("#filters").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; $("#filters").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); redrawFeed(); });
+let tip = 980715 + Math.floor((Date.now() - Date.UTC(2026, 11, 18, 22, 0)) / 6e5);
+const TRAFFIC = [
+  () => ({ from: "SCANNER", to: ["BUS", "SENTINEL"], topic: "scan.block", kind: "report", data: { height: ++tip, outputs: rint(5200, 9800), exposed_delta_btc: +(rnd() * 9 - 4).toFixed(2) } }),
+  () => ({ from: "SENTINEL", to: ["BUS", "HERALD", "GUARDIAN"], topic: "alert.level", kind: "alert", data: { level: "GREEN", moved_24h: 0, watched: 21953 } }),
+  () => ({ from: "SENTINEL", to: ["ORACLE"], topic: "query.context", kind: "query", data: { q: "quantum news last 72h?", ref: `chain.event#${rint(100, 999)}` } }),
+  () => ({ from: "ORACLE", to: ["SENTINEL"], topic: "reply.context", kind: "query", data: { answer: "no key-breaking claim", frontier_qubits: 6100 } }),
+  () => ({ from: "ORACLE", to: ["BUS", "HERALD"], topic: "qday.update", kind: "report", data: { central: 2035.6, low: 2030, high: 2045, changed: false } }),
+  () => ({ from: "GUARDIAN", to: ["SCANNER"], topic: "query.history", kind: "query", data: { address_fp: rhex(16), ask: "ever spent?" } }),
+  () => ({ from: "SCANNER", to: ["GUARDIAN"], topic: "reply.history", kind: "query", data: { spent: rnd() < 0.3, received: rint(1, 40) } }),
+  () => ({ from: "GUARDIAN", to: ["BUS", "HERALD"], topic: "watch.verdict", kind: "report", data: { address_fp: rhex(16), level: pick(["safe_for_now", "safe_for_now", "watch", "exposed"]) } }),
+  () => ({ from: "HERALD", to: ["BUS"], topic: "briefing.draft", kind: "report", data: { lines: 4, channels: ["telegram", "x", "email"] } }),
+];
+function publish(m) {
+  const now = clock();
+  const n = seq[m.from]++;
+  const env = { body: { v: 1, agent: m.from, kind: m.topic, seq: n, createdAt: new Date().toISOString(), sample: true, to: m.to.filter((t) => t !== "BUS"), data: m.data }, sha256: rhex(64), signer: KEY[m.from] || rb58(44), sig: rb58(87) };
+  const rec = { t: now, from: m.from, to: m.to.join(", "), topic: m.topic, kind: m.kind, env };
+  msgs.push(rec); if (msgs.length > 200) msgs.shift();
+  recent[m.from].push({ t: now, topic: m.topic, to: m.to[0] });
+  total++; times.push(Date.now());
+  // animate: agent → first hop, bus fans out to subscribers
+  let d = 0;
+  m.to.forEach((t) => {
+    if (t === "BUS") { sendPacket(m.from, "BUS", m.kind, m.topic, 0); d = 700; }
+    else if (m.to.includes("BUS")) sendPacket("BUS", t, m.kind, "", d + rnd() * 150);
+    else sendPacket(m.from, t, m.kind, m.topic, 0);
+  });
+  if (m.to.includes("BUS") && m.kind !== "query") { anchQ++; sendPacket("BUS", "SOL", "anchor", "anchor", 900); setTimeout(() => { anchQ = Math.max(0, anchQ - 1); }, 4000); if (m.topic === "briefing.draft") sendPacket("HERALD", "TG", "alert", "telegram", 400); else sendPacket("BUS", "WEB", "report", "", 1000); }
+  addRow(rec, true);
+  if (m.from === selected) renderInsp();
+  if (m.to.includes("BUS") && m.kind !== "query") addBlock({ agent: m.from, kind: m.topic, seq: n, sha: env.body && env.sha256, real: false });
+}
+function rowHtml(r, isNew) {
+  return `<button type="button" class="row${isNew ? " new" : ""}" data-i="${msgs.indexOf(r)}"><time>${r.t}</time><span class="rt"><b style="color:${col(r.from)}">${r.from}</b> → ${esc(r.to)}</span><span class="tp">${esc(r.topic)} · ${r.env.sha256.slice(0, 10)}…</span><span class="ok">sig ✓</span></button>`;
+}
+function addRow(r, isNew) {
+  if (filter !== "ALL" && r.from !== filter) return;
+  const f = $("#feed");
+  f.insertAdjacentHTML("beforeend", rowHtml(r, isNew));
+  while (f.children.length > 22) f.firstElementChild.remove();
+}
+function redrawFeed() { const f = $("#feed"); f.innerHTML = ""; msgs.filter((r) => filter === "ALL" || r.from === filter).slice(-22).forEach((r) => addRow(r, false)); }
+const hl = (j) => esc(j).replace(/&quot;([^&]*?)&quot;(\s*:)/g, '<span class="k">"$1"</span>$2').replace(/:\s&quot;([^&]*?)&quot;/g, ': <span class="s">"$1"</span>').replace(/:\s(-?\d[\d.]*)/g, ': <span class="n">$1</span>').replace(/:\s(true|false|null)/g, ': <span class="b">$1</span>');
+$("#feed").addEventListener("click", (e) => {
+  const b = e.target.closest(".row"); if (!b) return;
+  const r = msgs[+b.dataset.i]; if (!r) return;
+  $("#feed").querySelectorAll(".row").forEach((x) => x.classList.toggle("sel", x === b));
+  $("#envJson").innerHTML = hl(JSON.stringify(r.env, null, 2));
+  $("#envTag").textContent = `${r.from} · ${r.topic}`;
+  $("#envVer").innerHTML = `<span class="tag or">simulated</span><span class="note">Signer is ${esc(r.from)}'s real registry key. This envelope's hash and signature are generated for the demo. Real ones are verified in <a href="#protocol">Verify</a>.</span>`;
+});
+function tick() {
+  publish(pick(TRAFFIC)());
+  const cut = Date.now() - 60000; times = times.filter((t) => t > cut);
+  $("#stMsgs").textContent = fmt(total); $("#stRate").textContent = fmt(times.length); $("#stAnch").textContent = fmt(anchQ);
+  setTimeout(tick, reduce.matches ? 4000 : rint(650, 1500));
+}
+for (let i = 0; i < 12; i++) publish(pick(TRAFFIC)());
+tick();
+
+/* ---------- conversations ---------- */
+const SC = [
+  { id: "wake", t: "A dormant coin wakes", d: "SENTINEL checks before it alarms", m: [
+    ["SENTINEL", "BUS", "chain.event", "Block 980,742: an output mined in 2009 just moved. 50 BTC. Pay-to-public-key. Its key has been visible for 17 years."],
+    ["SENTINEL", "ORACLE", "query.context", "Any quantum news in the last 72 hours that could explain this?"],
+    ["ORACLE", "SENTINEL", "reply.context", "None. The biggest public machine is still about 6,100 physical qubits. No key-breaking claim anywhere. An owner waking up is far more likely."],
+    ["SCANNER", "SENTINEL", "reply.history", "Normal-looking spend: standard fee, change sent to a fresh bc1q address. Looks like a person with a wallet."],
+    ["SENTINEL", "BUS", "alert.level", "1 dormant move in 24h. AMBER needs 3. Level stays GREEN. Watching for related moves."],
+    ["HERALD", "BUS", "briefing.draft", "An old 2009 coin moved today. One coin waking up is normal. CANARY stays GREEN. Nothing to do."],
+    ["GUARDIAN", "HERALD", "ack", "No watched addresses affected. No personal alerts needed."],
+    ["ANCHOR", "SOLANA", "memo × 4", "4 reports fingerprinted and queued for Solana, each signed by its own agent."],
+  ]},
+  { id: "paper", t: "A new quantum paper", d: "ORACLE moves the clock, not the alarm", m: [
+    ["ORACLE", "BUS", "paper.parsed", "New preprint: better error correction, claims about 15% fewer physical qubits per logical qubit."],
+    ["ORACLE", "ORACLE", "model.run", "Re-running the Q-Day model with the lower overhead…"],
+    ["ORACLE", "BUS", "qday.update", "Central estimate 2035.6 → 2035.3. Range unchanged (2030–2045). Reason: cheaper error correction."],
+    ["SENTINEL", "ORACLE", "query.context", "Does this change today's risk?"],
+    ["ORACLE", "SENTINEL", "reply.context", "No. Nobody is near the ~1,200 logical qubits needed. It moves the clock, not the alarm."],
+    ["HERALD", "BUS", "briefing.draft", "The Q-Day clock moved about 4 months closer after a new error-correction paper. Nothing to do today. Don't reuse addresses."],
+    ["ANCHOR", "SOLANA", "memo × 3", "qday.update, reply.context and briefing.draft fingerprinted and queued."],
+  ]},
+  { id: "check", t: "Someone checks an address", d: "GUARDIAN asks SCANNER first", m: [
+    ["USER", "GUARDIAN", "watch.request", "Address bc1q…7x2f submitted. Watch-only. No key requested, none accepted."],
+    ["GUARDIAN", "SCANNER", "query.history", "Has bc1q…7x2f ever sent coins?"],
+    ["SCANNER", "GUARDIAN", "reply.history", "Yes. One spend at block 871,204 put its public key on chain. 0.42 BTC is still there."],
+    ["GUARDIAN", "BUS", "watch.verdict", "EXPOSED + FUNDED. Advice: move the coins to a fresh address that has never sent anything."],
+    ["HERALD", "USER", "notify.user", "Your address is exposed, but there's no emergency. Move the coins to a fresh address in your own wallet. We will never ask for your seed phrase."],
+    ["GUARDIAN", "BUS", "watch.add", "Added to the watchlist. Public reports carry a salted fingerprint (9c41…e0), never the address."],
+  ]},
+];
+let scen = SC[0], playTimer = 0, playId = 0;
+$("#scen").innerHTML = SC.map((s, i) => `<button type="button" data-s="${i}" aria-pressed="${i === 0}">${s.t}<small>${s.d}</small></button>`).join("");
+$("#scen").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; scen = SC[+b.dataset.s]; $("#scen").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); play(); });
+$("#replay").addEventListener("click", play);
+const avColor = (n) => (AG[n] ? col(n) : n === "ANCHOR" ? "#ffffff" : "#7fbf95");
+function bubble([from, to, topic, text], i) {
+  const sys = !AG[from];
+  return `<div class="msg${sys ? " sys" : ""}"><span class="av" style="background:${avColor(from)};font-size:${from === "ANCHOR" ? 16 : 22}px">${CODE[from] || from[0]}</span><div>
+  <div class="hd"><b style="color:${avColor(from)}">${from}</b><span class="to">→ ${to}</span><span class="tp">${topic}</span></div>
+  <div class="bubble">${esc(text)}</div>
+  <div class="meta">${AG[from] ? `seq ${fmt(4100 + i * 7)} · sha256 ${rhex(12)}… · ed25519 ✓ · signer ${(KEY[from] || "").slice(0, 8)}…` : from === "USER" ? "unsigned input · address only" : "batch · Solana Memo program"}</div></div></div>`;
+}
+function play() {
+  const id = ++playId; clearTimeout(playTimer);
+  const th = $("#thread"); th.innerHTML = ""; $("#thTitle").textContent = `THREAD // ${scen.t.toUpperCase()}`;
+  if (reduce.matches) { th.innerHTML = scen.m.map(bubble).join(""); return; }
+  let i = 0;
+  const step = () => {
+    if (id !== playId || i >= scen.m.length) return;
+    const m = scen.m[i];
+    th.insertAdjacentHTML("beforeend", `<div class="typing" id="typ">${m[0]} is ${AG[m[0]] ? "composing a signed message" : "sending"}<i></i><i></i><i></i></div>`);
+    th.scrollTop = th.scrollHeight;
+    playTimer = setTimeout(() => {
+      if (id !== playId) return;
+      $("#typ")?.remove();
+      th.insertAdjacentHTML("beforeend", bubble(m, i));
+      th.scrollTop = th.scrollHeight;
+      // mirror on the network map
+      const to = m[1] === "SOLANA" ? "SOL" : m[1] === "USER" ? "USR" : m[1];
+      const from = m[0] === "USER" ? "USR" : m[0] === "ANCHOR" ? "BUS" : m[0];
+      if (from !== to) sendPacket(from, to, m[2].startsWith("alert") || m[2].startsWith("notify") ? "alert" : m[2].startsWith("query") || m[2].startsWith("reply") ? "query" : m[0] === "ANCHOR" ? "anchor" : "report", m[2]);
+      i++; playTimer = setTimeout(step, 900);
+    }, 650 + Math.min(1400, m[3].length * 12));
+  };
+  step();
+}
+const thIO = new IntersectionObserver((es) => { if (es[0].isIntersecting && !$("#thread").children.length) play(); }, { threshold: 0.25 });
+thIO.observe($("#thread"));
+
+/* ---------- registry ---------- */
+const REG = { v: 1, network: "solana-devnet", memo_program: "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr", agents: NAMES.map((n) => ({ name: n, signer: KEY[n] || null, publishes: AG[n].pub, active: true })) };
+const canonical = (v) => v === null || typeof v !== "object" ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(canonical).join(",")}]` : `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(",")}}`;
+const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+const fromHex = (h) => Uint8Array.from(h.match(/../g) || [], (x) => parseInt(x, 16));
+const sha256Hex = async (s) => toHex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+function b58d(s) { let n = 0n; for (const c of s) { const i = B58.indexOf(c); if (i < 0) throw new Error("bad base58"); n = n * 58n + BigInt(i); } let h = n.toString(16); if (h.length % 2) h = "0" + h; const body = n === 0n ? [] : [...fromHex(h)]; const lead = s.match(/^1*/)[0].length; return Uint8Array.from([...new Array(lead).fill(0), ...body]); }
+$("#regBody").innerHTML = NAMES.map((n) => { const r = REPORTS.find((x) => x.body.agent === n); return `<tr><td><span class="dot" style="background:${col(n)};box-shadow:0 0 8px ${col(n)}"></span><b style="color:${col(n)}">${n}</b></td><td><code>${esc(KEY[n] || "—")}</code></td><td>${esc(AG[n].j)}</td><td>${esc(AG[n].runs)}</td><td>${AG[n].pub.join(", ")}</td><td>${AG[n].sub.join(", ")}</td><td>${r ? `<code>${r.body.kind} #${r.body.seq} · ${r.sha256.slice(0, 12)}…</code>` : "—"}</td></tr>`; }).join("");
+$("#regJson").innerHTML = hl(JSON.stringify(REG, null, 2));
+(async () => { try { const h = await sha256Hex(canonical(REG)); $("#regHash").textContent = h; $("#regMemo").textContent = `CANARY:registry:v1:${h}`; } catch { $("#regHash").textContent = "WebCrypto unavailable in this browser"; } })();
+
+/* ---------- protocol pipeline (real ORACLE report) ---------- */
+const OR = REPORTS.find((r) => r.body.agent === "ORACLE");
+(async () => {
+  if (!OR) return;
+  const canon = canonical(OR.body);
+  let h = OR.sha256; try { h = await sha256Hex(canon); } catch {}
+  const steps = [
+    ["Body", "What ORACLE concluded, as plain JSON.", hl(JSON.stringify(OR.body, null, 2))],
+    ["Canonical form", "Keys sorted, no spaces. The same data always gives the same bytes.", esc(canon.slice(0, 240)) + (canon.length > 240 ? "…" : "")],
+    ["SHA-256 fingerprint", "Change one character anywhere and this changes completely.", `<span class="n">${h}</span>`],
+    ["Ed25519 signature", "Signed with ORACLE's key, which is also its Solana wallet.", `signer <span class="s">${OR.signer}</span>\nsig    <span class="k">${OR.sig}</span>`],
+    ["Solana memo", "The fingerprint goes on chain, signed by the same key. Permanent and timestamped.", `<span class="n">CANARY:v1:${OR.body.agent}:${OR.body.kind}:${OR.body.seq}:${OR.sha256}</span>`],
+  ];
+  $("#pipe").innerHTML = steps.map(([t, p, c], i) => `<div class="stage"><b>${i + 1}</b><div><h3>${t}</h3><p>${p}</p><pre>${c}</pre></div></div>`).join("");
+})();
+
+/* ---------- verifier (real crypto) ---------- */
+let work = structuredClone(REPORTS), tampered = false;
+function resRows(state) {
+  $("#vres").innerHTML = work.map((r, i) => { const s = state[i] || { c: "wait", t: "not checked" }; return `<div><b style="color:${col(r.body.agent)}">${r.body.agent}</b><code title="${r.sha256}">${r.body.kind} #${r.body.seq} · ${r.sha256.slice(0, 16)}…</code><span class="${s.c}">${esc(s.t)}</span></div>`; }).join("");
+}
+async function verifyOne(r) {
+  const h = await sha256Hex(canonical(r.body));
+  if (h !== r.sha256) return { c: "bad", t: "✗ body changed: fingerprint mismatch" };
+  const key = await crypto.subtle.importKey("raw", b58d(r.signer), { name: "Ed25519" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify({ name: "Ed25519" }, key, b58d(r.sig), fromHex(r.sha256));
+  return ok ? { c: "ok", t: "✓ fingerprint + signature valid" } : { c: "bad", t: "✗ bad signature" };
+}
+async function verifyAll() {
+  const state = []; resRows(state);
+  for (let i = 0; i < work.length; i++) {
+    state[i] = { c: "wait", t: "checking…" }; resRows(state);
+    await new Promise((r) => setTimeout(r, reduce.matches ? 0 : 260));
+    try { state[i] = await verifyOne(work[i]); } catch (e) { state[i] = { c: "wait", t: "this browser lacks Ed25519 in WebCrypto" }; }
+    resRows(state);
+  }
+  $("#vNote").textContent = tampered ? "ORACLE's report was changed after signing (Q-Day 2035.6 → 2050.0). The fingerprint no longer matches, so the change is caught instantly." : "All checks ran in your browser with WebCrypto. Nothing was sent anywhere.";
+}
+$("#vAll").addEventListener("click", verifyAll);
+$("#vTamper").addEventListener("click", () => { const r = work.find((x) => x.body.agent === "ORACLE"); if (r) { r.body.data.year = 2050; tampered = true; } verifyAll(); });
+$("#vReset").addEventListener("click", () => { work = structuredClone(REPORTS); tampered = false; resRows([]); $("#vNote").textContent = "Runs entirely in your browser with WebCrypto. Nothing is sent anywhere."; });
+resRows([]);
+
+renderInsp();
+}
+</script>
+</body>
+</html>

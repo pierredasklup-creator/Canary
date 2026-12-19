@@ -40,8 +40,11 @@ and can be stamped on Solana with a Memo transaction. See `docs/REGISTRY.md`.
 
 ```
 canary/
-├── site/src/index.html      the website (Matrix style, one file)
-├── site/dist/index.html     built site: the classifier is bundled in. Deploy this.
+├── site/src/index.html      the website (Matrix style, scroll-driven intro film)
+├── site/src/agents.html     agent network page: network map, message bus, conversations,
+│                            registry, in-browser Ed25519 verifier, anchor ledger
+├── site/src/data/reports.json  five real signed reports the agents page verifies
+├── site/dist/               built site (classifier + reports inlined). Deploy this.
 ├── core/                    TypeScript: classifier, agents, runtime, Solana anchoring, tests
 │   ├── src/classify.ts      address + script exposure classifier (also runs in the browser)
 │   ├── src/agents/*.ts      the five agents
@@ -64,6 +67,7 @@ canary/
 | Canary board | Real block dates; "Patoshi" and P2PK totals are researchers' approximations. Labelled. |
 | Quantum race chart | Curated public milestones and estimates, sources in the footer. |
 | Anchored reports table | Hashes and signer keys are **real** runtime output; Solana tx signatures are **placeholders**. |
+| **Agent network page** (`agents.html`) | Network traffic, bus messages and conversations are **simulated** and labelled. Registry keys are **real**. The "Verify" section checks the five **real** signed reports with Ed25519 in the browser, and the tamper button really breaks the check. |
 | $CANARY tokenomics | **Proposed design**, token not launched. |
 
 ## Run it yourself
